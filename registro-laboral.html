@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Registro · Diario laboral</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1B2430;
+    --bg-soft: #232E3D;
+    --surface: #EEF1EF;
+    --surface-alt: #E1E6E3;
+    --ink: #1B2430;
+    --muted: #5C6670;
+    --muted-on-dark: #93A0AC;
+    --accent: #3E7C74;
+    --accent-dark: #2C5952;
+    --warn: #C97B3D;
+    --danger: #A6453A;
+    --border: #C9CFC9;
+    --border-dark: #34424F;
+    --radius: 10px;
+    --shadow: 0 8px 24px rgba(0,0,0,0.18);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--surface);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 60px;
+  }
+  a{ color: inherit; }
+
+  .wrap{ max-width: 640px; margin: 0 auto; padding: 0 18px; }
+
+  header.top{
+    padding: 28px 18px 22px;
+    border-bottom: 1px solid var(--border-dark);
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-soft) 100%);
+    position: sticky; top:0; z-index: 20;
+  }
+  header.top .row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  header.top h1{
+    font-family:'Lora', serif; font-weight:700; font-size: 22px; margin:0;
+    letter-spacing: 0.2px;
+  }
+  header.top .stamp{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted-on-dark);
+    border: 1px solid var(--border-dark);
+    padding: 4px 8px; border-radius: 4px;
+    white-space: nowrap;
+  }
+  header.top p.sub{ margin: 6px 0 0; font-size: 13px; color: var(--muted-on-dark); max-width: 46ch; }
+
+  nav.tabs{
+    display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;
+  }
+  nav.tabs button{
+    font-family:'Inter'; font-size: 13px; font-weight:600;
+    background: transparent; color: var(--surface);
+    border: 1px solid var(--border-dark); border-radius: 999px;
+    padding: 8px 14px; cursor:pointer;
+  }
+  nav.tabs button.primary{ background: var(--accent); border-color: var(--accent); color:#fff; }
+  nav.tabs button:active{ transform: scale(0.97); }
+
+  main{ padding-top: 18px; }
+
+  .card{
+    background: var(--surface); color: var(--ink);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .banner{
+    background: var(--bg-soft); border:1px solid var(--border-dark);
+    color: var(--muted-on-dark); font-size: 12.5px;
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom:16px;
+  }
+  .banner strong{ color: var(--surface); }
+  .banner button.dismiss{
+    float:right; background:none; border:none; color: var(--muted-on-dark);
+    cursor:pointer; font-size: 12px; text-decoration: underline;
+  }
+
+  h2.section-title{
+    font-family:'Lora', serif; font-size: 17px; margin: 0 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+
+  label{ display:block; font-size: 12.5px; font-weight:600; color: var(--muted); margin: 14px 0 6px; }
+  label:first-of-type{ margin-top:0; }
+  input[type=text], input[type=datetime-local], select, textarea{
+    width:100%; font-family:'Inter'; font-size:15px; color: var(--ink);
+    background:#fff; border:1px solid var(--border); border-radius:8px;
+    padding: 10px 12px;
+  }
+  textarea{ min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible{
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+
+  .field-row{ display:flex; gap:10px; }
+  .field-row > div{ flex:1; }
+
+  .btn{
+    font-family:'Inter'; font-weight:600; font-size:14px;
+    border-radius: 8px; padding: 10px 16px; cursor:pointer;
+    border: 1px solid var(--border); background:#fff; color: var(--ink);
+  }
+  .btn.accent{ background: var(--accent); border-color: var(--accent); color:#fff; }
+  .btn.accent:hover{ background: var(--accent-dark); }
+  .btn.danger{ background:#fff; border-color: var(--danger); color: var(--danger); }
+  .btn.ghost{ background: transparent; border-color: var(--border); }
+  .btn.block{ width:100%; }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .btn-row{ display:flex; gap:10px; margin-top: 14px; flex-wrap:wrap; }
+
+  .dictado-wrap{ position:relative; }
+  .mic-btn{
+    position:absolute; right:8px; bottom:8px;
+    width:34px; height:34px; border-radius:50%;
+    background: var(--accent); color:#fff; border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; font-size:15px;
+  }
+  .mic-btn.recording{ background: var(--danger); animation: pulse 1.4s infinite; }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(166,69,58,0.5);} 70%{box-shadow:0 0 0 10px rgba(166,69,58,0);} 100%{box-shadow:0 0 0 0 rgba(166,69,58,0);} }
+
+  .rec-box{
+    border: 1px dashed var(--border); border-radius:8px; padding:12px; margin-top:6px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .rec-controls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .rec-timer{ font-family:'JetBrains Mono', monospace; font-size:13px; color: var(--muted); }
+  .checkbox-line{ display:flex; align-items:center; gap:8px; font-size:13px; color: var(--muted); }
+  audio{ width:100%; }
+
+  .photo-thumbs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .photo-thumbs .thumb{ position:relative; width:72px; height:72px; border-radius:6px; overflow:hidden; border:1px solid var(--border); }
+  .photo-thumbs .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .photo-thumbs .thumb .rm{
+    position:absolute; top:2px; right:2px; background:rgba(0,0,0,0.6); color:#fff;
+    border:none; border-radius:50%; width:18px; height:18px; font-size:11px; line-height:1; cursor:pointer;
+  }
+
+  .filters{ display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .filters > div{ flex:1; min-width:120px; }
+
+  .entry{
+    background: var(--surface); color: var(--ink);
+    border-radius: var(--radius); padding: 16px; margin-bottom:14px;
+    box-shadow: var(--shadow); position:relative;
+  }
+  .entry .head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .entry .stampbox{
+    font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700;
+    border: 2px solid var(--accent); color: var(--accent-dark);
+    padding: 4px 8px; border-radius:4px; transform: rotate(-2deg);
+    white-space:nowrap; letter-spacing:0.5px;
+  }
+  .entry .cat{
+    display:inline-block; font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.4px; padding:3px 9px; border-radius:999px; margin-bottom:8px;
+    color:#fff;
+  }
+  .cat-verbal{ background: var(--danger); }
+  .cat-exclusion{ background: #7A5A8C; }
+  .cat-sobrecarga{ background: var(--warn); }
+  .cat-amenazas{ background: #8C2F26; }
+  .cat-humillacion{ background: #B14C6B; }
+  .cat-otro{ background: var(--muted); }
+
+  .entry .txt{ font-size: 14.5px; white-space: pre-wrap; margin: 6px 0; }
+  .entry .meta{ font-size:12px; color: var(--muted); margin-top:6px; }
+  .entry .thumbs{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .entry .thumbs img{ width:64px; height:64px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer; }
+  .entry audio{ margin-top:10px; }
+  .entry .foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+  .entry .foot button{ font-size:12px; padding:6px 10px; }
+
+  .empty{ text-align:center; color: var(--muted-on-dark); font-size:13.5px; padding: 30px 10px; }
+
+  .lightbox{
+    position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .lightbox img{ max-width:100%; max-height:100%; border-radius:6px; }
+  .lightbox.hidden{ display:none; }
+
+  footer.legal{
+    max-width:640px; margin: 30px auto 0; padding: 16px 18px 40px;
+    font-size:11.5px; color: var(--muted-on-dark); text-align:center;
+  }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background: var(--accent-dark); color:#fff; padding:10px 18px; border-radius:8px;
+    font-size:13px; box-shadow: var(--shadow); z-index:60; opacity:0; transition:opacity 0.25s;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; }
+
+  @media (prefers-reduced-motion: reduce){
+    .mic-btn.recording{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <h1>Registro</h1>
+      <span class="stamp" id="todayStamp"></span>
+    </div>
+    <p class="sub">Diario privado de incidentes laborales. Todo se guarda solo en este dispositivo.</p>
+    <nav class="tabs">
+      <button class="primary" id="tabNueva">+ Nueva entrada</button>
+      <button id="tabHistorial">Historial</button>
+      <button id="tabExportar">Exportar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="banner" id="installBanner">
+    <button class="dismiss" id="dismissBanner">ocultar</button>
+    <strong>Consejo:</strong> desde el menú del navegador, elige "Añadir a pantalla de inicio" para abrir esto como una app, sin tiendas ni descargas.
+  </div>
+
+  <!-- VISTA: NUEVA ENTRADA -->
+  <section id="viewNueva">
+    <div class="card">
+      <h2 class="section-title">Nuevo incidente</h2>
+
+      <label for="f-datetime">Fecha y hora</label>
+      <input type="datetime-local" id="f-datetime">
+
+      <label for="f-cat">Categoría</label>
+      <select id="f-cat">
+        <option value="verbal">Agresión verbal</option>
+        <option value="exclusion">Exclusión / aislamiento</option>
+        <option value="sobrecarga">Sobrecarga de trabajo</option>
+        <option value="amenazas">Amenazas</option>
+        <option value="humillacion">Humillación pública</option>
+        <option value="otro">Otro</option>
+      </select>
+
+      <label for="f-texto">Qué ha pasado (escribe o dicta)</label>
+      <div class="dictado-wrap">
+        <textarea id="f-texto" placeholder="Describe el hecho con el máximo detalle posible: qué se dijo o hizo, en qué contexto, cómo reaccionaste..."></textarea>
+        <button class="mic-btn" id="micBtn" title="Dictar por voz" type="button">🎙</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin:4px 0 0;" id="dictadoNota">La transcripción por voz funciona en Chrome para Android. En iPhone puede no estar disponible.</p>
+
+      <label for="f-personas">Personas implicadas</label>
+      <input type="text" id="f-personas" placeholder="Nombres, cargos...">
+
+      <label for="f-testigos">Testigos (si los hay)</label>
+      <input type="text" id="f-testigos" placeholder="Quién más estaba presente">
+
+      <label>Fotografías</label>
+      <input type="file" id="f-fotos" accept="image/*" multiple capture="environment">
+      <div class="photo-thumbs" id="fotosPreview"></div>
+
+      <label>Grabación de audio</label>
+      <div class="rec-box">
+        <div class="rec-controls">
+          <button class="btn accent" id="btnRecStart" type="button">● Grabar</button>
+          <button class="btn danger" id="btnRecStop" type="button" style="display:none;">■ Detener</button>
+          <span class="rec-timer" id="recTimer">00:00</span>
+        </div>
+        <div class="rec-controls">
+          <span style="font-size:12.5px;color:var(--muted);">o sube un audio ya grabado:</span>
+          <input type="file" id="f-audio-upload" accept="audio/*" style="max-width:100%;">
+        </div>
+        <div id="audioPreviewWrap" style="display:none;">
+          <audio id="audioPreview" controls></audio>
+          <div class="checkbox-line">
+            <input type="checkbox" id="chkTrim" checked>
+            <label for="chkTrim" style="margin:0;font-weight:400;">Recortar silencios automáticamente al guardar</label>
+          </div>
+          <button class="btn ghost" id="btnAudioDelete" type="button" style="align-self:flex-start;">Eliminar audio</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn accent block" id="btnGuardar">Guardar entrada</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA: HISTORIAL -->
+  <section id="viewHistorial" style="display:none;">
+    <div class="card">
+      <h2 class="section-title">Filtrar</h2>
+      <div class="filters">
+        <div>
+          <label>Categoría</label>
+          <select id="filCat">
+            <option value="">Todas</option>
+            <option value="verbal">Agresión verbal</option>
+            <option value="exclusion">Exclusión / aislamiento</option>
+            <option value="sobrecarga">Sobrecarga de trabajo</option>
+            <option value="amenazas">Amenazas</option>
+            <option value="humillacion">Humillación pública</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div>
+          <label>Desde</label>
+          <input type="date" id="filDesde">
+        </div>
+        <div>
+          <label>Hasta</label>
+          <input type="date" id="filHasta">
+        </div>
+      </div>
+    </div>
+    <div id="listaEntradas"></div>
+  </section>
+
+  <!-- VISTA: EXPORTAR -->
+  <section id="viewExportar" style="display:none;">
+    <div class="card">
+      <h2 class="section-title">Exportar todo</h2>
+      <p style="font-size:13.5px;color:var(--muted);">
+        Descarga una copia completa a tu dispositivo. Hazlo con regularidad: es tu respaldo si cambias de móvil o borras el navegador.
+      </p>
+      <div class="btn-row" style="flex-direction:column;">
+        <button class="btn accent block" id="btnExportZip">Descargar copia completa (.zip)</button>
+        <button class="btn ghost block" id="btnExportTxt">Descargar solo texto (.txt)</button>
+        <button class="btn ghost block" id="btnExportCsv">Descargar tabla (.csv)</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-top:14px;">
+        El .zip contiene un archivo de texto con todos los incidentes, una tabla .csv y las fotos y audios por separado, cada uno nombrado con la fecha de la entrada.
+      </p>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Espacio usado</h2>
+      <p style="font-size:13.5px;" id="espacioInfo">Calculando...</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="legal">
+  Esta herramienta guarda todo localmente en el navegador de tu dispositivo. Ningún dato se envía a ningún servidor. Exporta copias con frecuencia: el almacenamiento del navegador puede perderse al borrar datos o cambiar de dispositivo.
+</footer>
+
+<div class="lightbox hidden" id="lightbox"><img id="lightboxImg" src=""></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- utilidades ---------- */
+  function pad(n){ return n.toString().padStart(2,'0'); }
+  function fmtDateTimeLocal(d){
+    return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function fmtStamp(iso){
+    const d = new Date(iso);
+    return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'  '+pad(d.getHours())+':'+pad(d.getMinutes());
+  }
+  function fmtFileDate(iso){
+    const d = new Date(iso);
+    return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());
+  }
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+  function catLabel(c){
+    return {verbal:'Agresión verbal', exclusion:'Exclusión / aislamiento', sobrecarga:'Sobrecarga de trabajo',
+      amenazas:'Amenazas', humillacion:'Humillación pública', otro:'Otro'}[c] || c;
+  }
+
+  document.getElementById('todayStamp').textContent = fmtStamp(new Date().toISOString());
+
+  /* ---------- IndexedDB ---------- */
+  const DB_NAME = 'registroLaboralDB';
+  const STORE = 'entries';
+  let dbPromise = new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = (e)=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(STORE)){
+        db.createObjectStore(STORE, {keyPath:'id'});
+      }
+    };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror = ()=> reject(req.error);
+  });
+
+  function dbAdd(entry){
+    return dbPromise.then(db=> new Promise((res,rej)=>{
+      const tx = db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).put(entry);
+      tx.oncomplete = ()=>res();
+      tx.onerror = ()=>rej(tx.error);
+    }));
+  }
+  function dbGetAll(){
+    return dbPromise.then(db=> new Promise((res,rej)=>{
+      const tx = db.transaction(STORE,'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    }));
+  }
+  function dbDelete(id){
+    return dbPromise.then(db=> new Promise((res,rej)=>{
+      const tx = db.transaction(STORE,'readwrite');
+      tx.objectStore(STORE).delete(id);
+      tx.oncomplete = ()=>res();
+      tx.onerror = ()=>rej(tx.error);
+    }));
+  }
+
+  /* ---------- navegación entre vistas ---------- */
+  const views = {
+    nueva: document.getElementById('viewNueva'),
+    historial: document.getElementById('viewHistorial'),
+    exportar: document.getElementById('viewExportar')
+  };
+  function showView(name){
+    Object.keys(views).forEach(k=> views[k].style.display = (k===name?'':'none'));
+    document.getElementById('tabNueva').classList.toggle('primary', name==='nueva');
+    document.getElementById('tabHistorial').classList.toggle('primary', name==='historial');
+    document.getElementById('tabExportar').classList.toggle('primary', name==='exportar');
+    if(name==='historial') renderLista();
+    if(name==='exportar') renderEspacio();
+  }
+  document.getElementById('tabNueva').onclick = ()=>showView('nueva');
+  document.getElementById('tabHistorial').onclick = ()=>showView('historial');
+  document.getElementById('tabExportar').onclick = ()=>showView('exportar');
+
+  document.getElementById('dismissBanner').onclick = ()=>{
+    document.getElementById('installBanner').style.display='none';
+  };
+
+  /* ---------- formulario: valores por defecto ---------- */
+  const elDatetime = document.getElementById('f-datetime');
+  elDatetime.value = fmtDateTimeLocal(new Date());
+
+  /* ---------- dictado por voz ---------- */
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById('micBtn');
+  const elTexto = document.getElementById('f-texto');
+  let recognizing = false, recognition = null;
+  if(SpeechRec){
+    recognition = new SpeechRec();
+    recognition.lang = 'es-ES';
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let baseText = '';
+    recognition.onstart = ()=>{ baseText = elTexto.value; recognizing = true; micBtn.classList.add('recording'); };
+    recognition.onend = ()=>{ recognizing = false; micBtn.classList.remove('recording'); };
+    recognition.onerror = ()=>{ recognizing = false; micBtn.classList.remove('recording'); };
+    recognition.onresult = (e)=>{
+      let finalT = '', interimT = '';
+      for(let i=0;i<e.results.length;i++){
+        if(e.results[i].isFinal) finalT += e.results[i][0].transcript;
+        else interimT += e.results[i][0].transcript;
+      }
+      elTexto.value = (baseText ? baseText + ' ' : '') + finalT + interimT;
+    };
+  } else {
+    micBtn.disabled = true;
+    document.getElementById('dictadoNota').textContent = 'Dictado por voz no disponible en este navegador. Puedes escribir el texto directamente.';
+  }
+  micBtn.onclick = ()=>{
+    if(!recognition) return;
+    if(recognizing){ recognition.stop(); }
+    else { try{ recognition.start(); }catch(e){} }
+  };
+
+  /* ---------- fotos ---------- */
+  let pendingPhotos = []; // {blob, url}
+  const fotosInput = document.getElementById('f-fotos');
+  const fotosPreview = document.getElementById('fotosPreview');
+
+  function compressImage(file){
+    return new Promise((resolve)=>{
+      const img = new Image();
+      const reader = new FileReader();
+      reader.onload = (e)=>{ img.src = e.target.result; };
+      img.onload = ()=>{
+        const maxDim = 1600;
+        let {width, height} = img;
+        if(width > maxDim || height > maxDim){
+          if(width > height){ height = Math.round(height * maxDim/width); width = maxDim; }
+          else { width = Math.round(width * maxDim/height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        canvas.toBlob((blob)=> resolve(blob), 'image/jpeg', 0.8);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  fotosInput.onchange = async ()=>{
+    const files = Array.from(fotosInput.files);
+    for(const f of files){
+      const blob = await compressImage(f);
+      const url = URL.createObjectURL(blob);
+      pendingPhotos.push({blob, url});
+    }
+    fotosInput.value = '';
+    renderFotosPreview();
+  };
+  function renderFotosPreview(){
+    fotosPreview.innerHTML = '';
+    pendingPhotos.forEach((p, idx)=>{
+      const div = document.createElement('div');
+      div.className = 'thumb';
+      div.innerHTML = '<img src="'+p.url+'"><button class="rm" type="button">×</button>';
+      div.querySelector('.rm').onclick = ()=>{
+        pendingPhotos.splice(idx,1);
+        renderFotosPreview();
+      };
+      fotosPreview.appendChild(div);
+    });
+  }
+
+  /* ---------- grabación de audio ---------- */
+  let mediaRecorder = null, recChunks = [], recStream = null;
+  let recStartTime = null, recTimerInt = null;
+  let pendingAudioBlob = null;
+  const btnRecStart = document.getElementById('btnRecStart');
+  const btnRecStop = document.getElementById('btnRecStop');
+  const recTimerEl = document.getElementById('recTimer');
+  const audioPreviewWrap = document.getElementById('audioPreviewWrap');
+  const audioPreview = document.getElementById('audioPreview');
+
+  function pickMimeType(){
+    const candidates = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
+    for(const c of candidates){
+      if(window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) return c;
+    }
+    return '';
+  }
+
+  btnRecStart.onclick = async ()=>{
+    try{
+      recStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    }catch(err){
+      toast('No se pudo acceder al micrófono.');
+      return;
+    }
+    const mime = pickMimeType();
+    mediaRecorder = mime ? new MediaRecorder(recStream, {mimeType:mime}) : new MediaRecorder(recStream);
+    recChunks = [];
+    mediaRecorder.ondataavailable = (e)=>{ if(e.data.size>0) recChunks.push(e.data); };
+    mediaRecorder.onstop = ()=>{
+      pendingAudioBlob = new Blob(recChunks, {type: mediaRecorder.mimeType || 'audio/webm'});
+      audioPreview.src = URL.createObjectURL(pendingAudioBlob);
+      audioPreviewWrap.style.display = '';
+      recStream.getTracks().forEach(t=>t.stop());
+      clearInterval(recTimerInt);
+    };
+    mediaRecorder.start();
+    recStartTime = Date.now();
+    recTimerInt = setInterval(()=>{
+      const s = Math.floor((Date.now()-recStartTime)/1000);
+      recTimerEl.textContent = pad(Math.floor(s/60))+':'+pad(s%60);
+    }, 250);
+    btnRecStart.style.display = 'none';
+    btnRecStop.style.display = '';
+  };
+  btnRecStop.onclick = ()=>{
+    if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    btnRecStart.style.display = '';
+    btnRecStop.style.display = 'none';
+  };
+  document.getElementById('btnAudioDelete').onclick = ()=>{
+    pendingAudioBlob = null;
+    audioPreview.src = '';
+    audioPreviewWrap.style.display = 'none';
+    recTimerEl.textContent = '00:00';
+    document.getElementById('f-audio-upload').value = '';
+  };
+
+  document.getElementById('f-audio-upload').onchange = (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    pendingAudioBlob = file;
+    audioPreview.src = URL.createObjectURL(pendingAudioBlob);
+    audioPreviewWrap.style.display = '';
+    recTimerEl.textContent = '00:00';
+  };
+
+  /* ---------- recorte de silencios ---------- */
+  function trimSilenceBuffer(audioBuffer, threshold, frameDur, padSec){
+    threshold = threshold || 0.015;
+    const frameSize = Math.max(1, Math.floor(audioBuffer.sampleRate * (frameDur||0.05)));
+    const padFrames = Math.round((padSec||0.3) / (frameDur||0.05));
+    const numChannels = audioBuffer.numberOfChannels;
+    const length = audioBuffer.length;
+    const channelData = [];
+    for(let c=0;c<numChannels;c++) channelData.push(audioBuffer.getChannelData(c));
+    const numFrames = Math.ceil(length/frameSize);
+    const frameRms = new Float32Array(numFrames);
+    for(let f=0; f<numFrames; f++){
+      const start=f*frameSize, end=Math.min(start+frameSize, length);
+      let sum=0, count=0;
+      for(let c=0;c<numChannels;c++){
+        const data=channelData[c];
+        for(let i=start;i<end;i++){ sum+=data[i]*data[i]; count++; }
+      }
+      frameRms[f] = count ? Math.sqrt(sum/count) : 0;
+    }
+    let firstSound=-1, lastSound=-1;
+    for(let f=0;f<numFrames;f++){ if(frameRms[f]>threshold){ if(firstSound===-1) firstSound=f; lastSound=f; } }
+    if(firstSound===-1) return null; // todo silencio: no tocar
+
+    const keep = new Uint8Array(numFrames);
+    let silentRun = 0;
+    for(let f=0; f<numFrames; f++){
+      if(frameRms[f] > threshold){ keep[f]=1; silentRun=0; }
+      else { silentRun++; keep[f] = silentRun<=padFrames ? 1 : 0; }
+    }
+    const lo = Math.max(0, firstSound-padFrames);
+    const hi = Math.min(numFrames-1, lastSound+padFrames);
+    for(let f=0; f<numFrames; f++){ if(f<lo || f>hi) keep[f]=0; }
+
+    const chunksPerChannel = Array.from({length:numChannels}, ()=>[]);
+    for(let f=0; f<numFrames; f++){
+      if(!keep[f]) continue;
+      const start=f*frameSize, end=Math.min(start+frameSize, length);
+      for(let c=0;c<numChannels;c++) chunksPerChannel[c].push(channelData[c].subarray(start,end));
+    }
+    const finalChannels = chunksPerChannel.map(chunks=>{
+      let total=0; chunks.forEach(a=>total+=a.length);
+      const out = new Float32Array(total);
+      let offset=0;
+      chunks.forEach(a=>{ out.set(a, offset); offset+=a.length; });
+      return out;
+    });
+    return { numberOfChannels: numChannels, sampleRate: audioBuffer.sampleRate, channels: finalChannels, length: finalChannels[0].length };
+  }
+
+  function encodeWAV(buf){
+    const bytesPerSample = 2;
+    const blockAlign = buf.numberOfChannels * bytesPerSample;
+    const dataSize = buf.length * blockAlign;
+    const arrBuf = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(arrBuf);
+    function writeStr(offset, str){ for(let i=0;i<str.length;i++) view.setUint8(offset+i, str.charCodeAt(i)); }
+    writeStr(0,'RIFF'); view.setUint32(4, 36+dataSize, true); writeStr(8,'WAVE');
+    writeStr(12,'fmt '); view.setUint32(16,16,true); view.setUint16(20,1,true);
+    view.setUint16(22, buf.numberOfChannels, true); view.setUint32(24, buf.sampleRate, true);
+    view.setUint32(28, buf.sampleRate*blockAlign, true); view.setUint16(32, blockAlign, true);
+    view.setUint16(34,16,true); writeStr(36,'data'); view.setUint32(40, dataSize, true);
+    let offset = 44;
+    for(let i=0;i<buf.length;i++){
+      for(let c=0;c<buf.numberOfChannels;c++){
+        let sample = Math.max(-1, Math.min(1, buf.channels[c][i]));
+        sample = sample < 0 ? sample*0x8000 : sample*0x7FFF;
+        view.setInt16(offset, sample, true);
+        offset += 2;
+      }
+    }
+    return new Blob([arrBuf], {type:'audio/wav'});
+  }
+
+  async function maybeTrimAudio(blob){
+    try{
+      const ab = await blob.arrayBuffer();
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioBuffer = await ctx.decodeAudioData(ab);
+      const trimmed = trimSilenceBuffer(audioBuffer);
+      ctx.close && ctx.close();
+      if(!trimmed) return blob;
+      return encodeWAV(trimmed);
+    }catch(err){
+      return blob; // si falla el recorte, se guarda el original
+    }
+  }
+
+  /* ---------- guardar entrada ---------- */
+  document.getElementById('btnGuardar').onclick = async ()=>{
+    const texto = elTexto.value.trim();
+    if(!texto && pendingPhotos.length===0 && !pendingAudioBlob){
+      toast('Añade al menos texto, una foto o un audio.');
+      return;
+    }
+    const btn = document.getElementById('btnGuardar');
+    btn.disabled = true; btn.textContent = 'Guardando...';
+
+    let audioBlob = null;
+    if(pendingAudioBlob){
+      audioBlob = document.getElementById('chkTrim').checked
+        ? await maybeTrimAudio(pendingAudioBlob)
+        : pendingAudioBlob;
+    }
+
+    const entry = {
+      id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      timestamp: new Date(elDatetime.value || Date.now()).toISOString(),
+      category: document.getElementById('f-cat').value,
+      text: texto,
+      people: document.getElementById('f-personas').value.trim(),
+      witnesses: document.getElementById('f-testigos').value.trim(),
+      photos: pendingPhotos.map(p=>p.blob),
+      audio: audioBlob
+    };
+
+    await dbAdd(entry);
+
+    // reset formulario
+    elTexto.value = '';
+    document.getElementById('f-personas').value = '';
+    document.getElementById('f-testigos').value = '';
+    elDatetime.value = fmtDateTimeLocal(new Date());
+    pendingPhotos = []; renderFotosPreview();
+    pendingAudioBlob = null; audioPreview.src=''; audioPreviewWrap.style.display='none'; recTimerEl.textContent='00:00';
+
+    btn.disabled = false; btn.textContent = 'Guardar entrada';
+    toast('Entrada guardada.');
+    showView('historial');
+  };
+
+  /* ---------- historial ---------- */
+  const listaEl = document.getElementById('listaEntradas');
+  document.getElementById('filCat').onchange = renderLista;
+  document.getElementById('filDesde').onchange = renderLista;
+  document.getElementById('filHasta').onchange = renderLista;
+
+  async function renderLista(){
+    let entries = await dbGetAll();
+    entries.sort((a,b)=> new Date(b.timestamp) - new Date(a.timestamp));
+
+    const cat = document.getElementById('filCat').value;
+    const desde = document.getElementById('filDesde').value;
+    const hasta = document.getElementById('filHasta').value;
+    if(cat) entries = entries.filter(e=>e.category===cat);
+    if(desde) entries = entries.filter(e=> new Date(e.timestamp) >= new Date(desde+'T00:00:00'));
+    if(hasta) entries = entries.filter(e=> new Date(e.timestamp) <= new Date(hasta+'T23:59:59'));
+
+    listaEl.innerHTML = '';
+    if(entries.length===0){
+      listaEl.innerHTML = '<div class="empty">Todavía no hay entradas que coincidan.</div>';
+      return;
+    }
+    entries.forEach(e=>{
+      const div = document.createElement('div');
+      div.className = 'entry';
+      const catClass = 'cat-'+e.category;
+      let photosHtml = '';
+      (e.photos||[]).forEach((blob, i)=>{
+        const url = URL.createObjectURL(blob);
+        photosHtml += '<img src="'+url+'" data-full="'+url+'">';
+      });
+      let audioHtml = '';
+      if(e.audio){
+        const url = URL.createObjectURL(e.audio);
+        audioHtml = '<audio controls src="'+url+'"></audio>';
+      }
+      div.innerHTML =
+        '<div class="head">'+
+          '<div><span class="cat '+catClass+'">'+catLabel(e.category)+'</span></div>'+
+          '<span class="stampbox">'+fmtStamp(e.timestamp)+'</span>'+
+        '</div>'+
+        (e.text ? '<div class="txt"></div>' : '') +
+        (e.people ? '<div class="meta">Personas: '+escapeHtml(e.people)+'</div>' : '') +
+        (e.witnesses ? '<div class="meta">Testigos: '+escapeHtml(e.witnesses)+'</div>' : '') +
+        (photosHtml ? '<div class="thumbs">'+photosHtml+'</div>' : '') +
+        audioHtml +
+        '<div class="foot"><button class="btn danger" data-id="'+e.id+'">Eliminar</button></div>';
+
+      if(e.text) div.querySelector('.txt').textContent = e.text;
+      div.querySelectorAll('.thumbs img').forEach(img=>{
+        img.onclick = ()=>{
+          document.getElementById('lightboxImg').src = img.dataset.full;
+          document.getElementById('lightbox').classList.remove('hidden');
+        };
+      });
+      div.querySelector('.foot button').onclick = async ()=>{
+        if(confirm('¿Eliminar esta entrada de forma permanente?')){
+          await dbDelete(e.id);
+          renderLista();
+          toast('Entrada eliminada.');
+        }
+      };
+      listaEl.appendChild(div);
+    });
+  }
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  document.getElementById('lightbox').onclick = ()=> document.getElementById('lightbox').classList.add('hidden');
+
+  /* ---------- exportar ---------- */
+  async function renderEspacio(){
+    const entries = await dbGetAll();
+    let photoCount=0, audioCount=0, bytes=0;
+    entries.forEach(e=>{
+      (e.photos||[]).forEach(b=>{ photoCount++; bytes+=b.size||0; });
+      if(e.audio){ audioCount++; bytes+=e.audio.size||0; }
+      bytes += (e.text||'').length;
+    });
+    const mb = (bytes/1024/1024).toFixed(1);
+    document.getElementById('espacioInfo').textContent =
+      entries.length+' entradas · '+photoCount+' fotos · '+audioCount+' audios · aprox. '+mb+' MB';
+  }
+
+  function buildTextReport(entries){
+    let out = 'REGISTRO DE INCIDENTES LABORALES\nExportado: '+new Date().toLocaleString('es-ES')+'\nTotal de entradas: '+entries.length+'\n\n';
+    out += '='.repeat(60)+'\n\n';
+    entries.forEach((e,i)=>{
+      out += '['+(i+1)+'] '+fmtStamp(e.timestamp)+'\n';
+      out += 'Categoría: '+catLabel(e.category)+'\n';
+      if(e.people) out += 'Personas implicadas: '+e.people+'\n';
+      if(e.witnesses) out += 'Testigos: '+e.witnesses+'\n';
+      out += 'Adjuntos: '+(e.photos?e.photos.length:0)+' foto(s), '+(e.audio?'1 audio':'0 audios')+'\n';
+      out += '\n'+(e.text || '(sin descripción escrita)')+'\n\n';
+      out += '-'.repeat(60)+'\n\n';
+    });
+    return out;
+  }
+  function buildCsv(entries){
+    const rows = [['fecha_hora','categoria','texto','personas','testigos','num_fotos','tiene_audio']];
+    entries.forEach(e=>{
+      rows.push([
+        e.timestamp, catLabel(e.category),
+        '"'+(e.text||'').replace(/"/g,'""')+'"',
+        '"'+(e.people||'').replace(/"/g,'""')+'"',
+        '"'+(e.witnesses||'').replace(/"/g,'""')+'"',
+        (e.photos?e.photos.length:0),
+        e.audio ? 'si' : 'no'
+      ]);
+    });
+    return rows.map(r=>r.join(',')).join('\n');
+  }
+  function downloadBlob(blob, filename){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+  }
+
+  document.getElementById('btnExportTxt').onclick = async ()=>{
+    const entries = await dbGetAll();
+    entries.sort((a,b)=> new Date(a.timestamp) - new Date(b.timestamp));
+    if(entries.length===0){ toast('No hay entradas todavía.'); return; }
+    downloadBlob(new Blob([buildTextReport(entries)], {type:'text/plain;charset=utf-8'}), 'registro_laboral.txt');
+  };
+  document.getElementById('btnExportCsv').onclick = async ()=>{
+    const entries = await dbGetAll();
+    entries.sort((a,b)=> new Date(a.timestamp) - new Date(b.timestamp));
+    if(entries.length===0){ toast('No hay entradas todavía.'); return; }
+    downloadBlob(new Blob(['\ufeff'+buildCsv(entries)], {type:'text/csv;charset=utf-8'}), 'registro_laboral.csv');
+  };
+  document.getElementById('btnExportZip').onclick = async ()=>{
+    const entries = await dbGetAll();
+    entries.sort((a,b)=> new Date(a.timestamp) - new Date(b.timestamp));
+    if(entries.length===0){ toast('No hay entradas todavía.'); return; }
+    const btn = document.getElementById('btnExportZip');
+    btn.disabled = true; btn.textContent = 'Preparando .zip...';
+    try{
+      const zip = new JSZip();
+      zip.file('registro_laboral.txt', buildTextReport(entries));
+      zip.file('registro_laboral.csv', '\ufeff'+buildCsv(entries));
+      const fotosFolder = zip.folder('fotos');
+      const audioFolder = zip.folder('audios');
+      entries.forEach((e,i)=>{
+        const base = (i+1)+'_'+fmtFileDate(e.timestamp);
+        (e.photos||[]).forEach((blob, j)=>{
+          fotosFolder.file(base+'_foto'+(j+1)+'.jpg', blob);
+        });
+        if(e.audio){
+          const ext = e.audio.type.includes('wav') ? 'wav' : (e.audio.type.includes('mp4') ? 'm4a' : 'webm');
+          audioFolder.file(base+'_audio.'+ext, e.audio);
+        }
+      });
+      const content = await zip.generateAsync({type:'blob'});
+      downloadBlob(content, 'registro_laboral_completo.zip');
+      toast('Copia descargada.');
+    }catch(err){
+      toast('Error al generar el zip.');
+    }
+    btn.disabled = false; btn.textContent = 'Descargar copia completa (.zip)';
+  };
+
+  /* ---------- inicio ---------- */
+  showView('nueva');
+})();
+</script>
+</body>
+</html>
