@@ -273,7 +273,12 @@
       <input type="text" id="f-testigos" placeholder="Quién más estaba presente">
 
       <label>Fotografías</label>
-      <input type="file" id="f-fotos" accept="image/*" multiple capture="environment">
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn ghost" id="btnFotoCamara" type="button">📷 Tomar foto</button>
+        <button class="btn ghost" id="btnFotoGaleria" type="button">🖼 Desde galería</button>
+      </div>
+      <input type="file" id="f-foto-camara" accept="image/*" capture="environment" style="display:none;">
+      <input type="file" id="f-foto-galeria" accept="image/*" multiple style="display:none;">
       <div class="photo-thumbs" id="fotosPreview"></div>
 
       <label>Grabación de audio</label>
@@ -299,6 +304,10 @@
 
       <div class="btn-row">
         <button class="btn accent block" id="btnGuardar">Guardar entrada</button>
+      </div>
+      <div class="btn-row" id="editBanner" style="display:none;">
+        <span style="font-size:12.5px;color:var(--muted);align-self:center;">Editando una entrada existente.</span>
+        <button class="btn ghost" id="btnCancelarEdicion" type="button">Cancelar edición</button>
       </div>
     </div>
   </section>
@@ -426,6 +435,14 @@
       req.onerror = ()=>rej(req.error);
     }));
   }
+  function dbGet(id){
+    return dbPromise.then(db=> new Promise((res,rej)=>{
+      const tx = db.transaction(STORE,'readonly');
+      const req = tx.objectStore(STORE).get(id);
+      req.onsuccess = ()=>res(req.result);
+      req.onerror = ()=>rej(req.error);
+    }));
+  }
   function dbDelete(id){
     return dbPromise.then(db=> new Promise((res,rej)=>{
       const tx = db.transaction(STORE,'readwrite');
@@ -495,8 +512,11 @@
 
   /* ---------- fotos ---------- */
   let pendingPhotos = []; // {blob, url}
-  const fotosInput = document.getElementById('f-fotos');
+  const fotoCamaraInput = document.getElementById('f-foto-camara');
+  const fotoGaleriaInput = document.getElementById('f-foto-galeria');
   const fotosPreview = document.getElementById('fotosPreview');
+  document.getElementById('btnFotoCamara').onclick = ()=> fotoCamaraInput.click();
+  document.getElementById('btnFotoGaleria').onclick = ()=> fotoGaleriaInput.click();
 
   function compressImage(file){
     return new Promise((resolve)=>{
@@ -519,16 +539,18 @@
     });
   }
 
-  fotosInput.onchange = async ()=>{
-    const files = Array.from(fotosInput.files);
+  async function handleFotoFiles(fileList, inputEl){
+    const files = Array.from(fileList);
     for(const f of files){
       const blob = await compressImage(f);
       const url = URL.createObjectURL(blob);
       pendingPhotos.push({blob, url});
     }
-    fotosInput.value = '';
+    inputEl.value = '';
     renderFotosPreview();
-  };
+  }
+  fotoCamaraInput.onchange = ()=> handleFotoFiles(fotoCamaraInput.files, fotoCamaraInput);
+  fotoGaleriaInput.onchange = ()=> handleFotoFiles(fotoGaleriaInput.files, fotoGaleriaInput);
   function renderFotosPreview(){
     fotosPreview.innerHTML = '';
     pendingPhotos.forEach((p, idx)=>{
@@ -698,6 +720,56 @@
     }
   }
 
+  /* ---------- edición de entradas ---------- */
+  let editingId = null;
+  const editBanner = document.getElementById('editBanner');
+  const btnGuardarEl = document.getElementById('btnGuardar');
+
+  async function editEntry(id){
+    const entry = await dbGet(id);
+    if(!entry){ toast('No se encontró la entrada.'); return; }
+    editingId = id;
+
+    elDatetime.value = fmtDateTimeLocal(new Date(entry.timestamp));
+    document.getElementById('f-cat').value = entry.category || 'otro';
+    elTexto.value = entry.text || '';
+    document.getElementById('f-personas').value = entry.people || '';
+    document.getElementById('f-testigos').value = entry.witnesses || '';
+
+    pendingPhotos = (entry.photos||[]).map(blob=>({blob, url: URL.createObjectURL(blob)}));
+    renderFotosPreview();
+
+    if(entry.audio){
+      pendingAudioBlob = entry.audio;
+      audioPreview.src = URL.createObjectURL(entry.audio);
+      audioPreviewWrap.style.display = '';
+    } else {
+      pendingAudioBlob = null;
+      audioPreview.src = '';
+      audioPreviewWrap.style.display = 'none';
+    }
+    recTimerEl.textContent = '00:00';
+
+    btnGuardarEl.textContent = 'Guardar cambios';
+    editBanner.style.display = '';
+    showView('nueva');
+    window.scrollTo(0,0);
+  }
+
+  function cancelEdit(){
+    editingId = null;
+    elTexto.value = '';
+    document.getElementById('f-personas').value = '';
+    document.getElementById('f-testigos').value = '';
+    document.getElementById('f-cat').value = 'verbal';
+    elDatetime.value = fmtDateTimeLocal(new Date());
+    pendingPhotos = []; renderFotosPreview();
+    pendingAudioBlob = null; audioPreview.src=''; audioPreviewWrap.style.display='none'; recTimerEl.textContent='00:00';
+    btnGuardarEl.textContent = 'Guardar entrada';
+    editBanner.style.display = 'none';
+  }
+  document.getElementById('btnCancelarEdicion').onclick = cancelEdit;
+
   /* ---------- guardar entrada ---------- */
   document.getElementById('btnGuardar').onclick = async ()=>{
     const texto = elTexto.value.trim();
@@ -716,7 +788,7 @@
     }
 
     const entry = {
-      id: 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      id: editingId || ('e_' + Date.now() + '_' + Math.random().toString(36).slice(2,7)),
       timestamp: new Date(elDatetime.value || Date.now()).toISOString(),
       category: document.getElementById('f-cat').value,
       text: texto,
@@ -727,8 +799,11 @@
     };
 
     await dbAdd(entry);
+    const wasEditing = !!editingId;
 
     // reset formulario
+    editingId = null;
+    editBanner.style.display = 'none';
     elTexto.value = '';
     document.getElementById('f-personas').value = '';
     document.getElementById('f-testigos').value = '';
@@ -737,7 +812,7 @@
     pendingAudioBlob = null; audioPreview.src=''; audioPreviewWrap.style.display='none'; recTimerEl.textContent='00:00';
 
     btn.disabled = false; btn.textContent = 'Guardar entrada';
-    toast('Entrada guardada.');
+    toast(wasEditing ? 'Cambios guardados.' : 'Entrada guardada.');
     showView('historial');
   };
 
@@ -787,7 +862,10 @@
         (e.witnesses ? '<div class="meta">Testigos: '+escapeHtml(e.witnesses)+'</div>' : '') +
         (photosHtml ? '<div class="thumbs">'+photosHtml+'</div>' : '') +
         audioHtml +
-        '<div class="foot"><button class="btn danger" data-id="'+e.id+'">Eliminar</button></div>';
+        '<div class="foot">'+
+          '<button class="btn ghost btn-editar" data-id="'+e.id+'">Editar</button>'+
+          '<button class="btn danger btn-eliminar" data-id="'+e.id+'">Eliminar</button>'+
+        '</div>';
 
       if(e.text) div.querySelector('.txt').textContent = e.text;
       div.querySelectorAll('.thumbs img').forEach(img=>{
@@ -796,7 +874,8 @@
           document.getElementById('lightbox').classList.remove('hidden');
         };
       });
-      div.querySelector('.foot button').onclick = async ()=>{
+      div.querySelector('.btn-editar').onclick = ()=> editEntry(e.id);
+      div.querySelector('.btn-eliminar').onclick = async ()=>{
         if(confirm('¿Eliminar esta entrada de forma permanente?')){
           await dbDelete(e.id);
           renderLista();
